@@ -20,6 +20,7 @@ class GameView:
     def __init__(self, screen: pygame.Surface):
         self.screen = screen
         self.font = pygame.font.SysFont("Arial", 24)
+        self.small_font = pygame.font.SysFont("Arial", 18)
 
     def draw(self, model: GameModel) -> None:
         """Dessine l'ecran correspondant a l'etat du modele."""
@@ -47,7 +48,7 @@ class GameView:
             self.screen.blit(text_surf, text_surf.get_rect(center=rect.center))
 
     def _draw_racing(self, model: GameModel) -> None:
-        """Affiche le circuit et la voiture pendant la course."""
+        """Affiche le circuit, la voiture et l'etat de derapage."""
         if model.circuit is None or model.car is None:
             return
 
@@ -58,3 +59,10 @@ class GameView:
 
         surf, rect = model.car.get_rotated_sprite()
         self.screen.blit(surf, rect)
+
+        drift_txt = "DRIFT !" if model.car.is_drifting else "Adherence"
+        color = (255, 160, 40) if model.car.is_drifting else COLOR_TEXT
+        hud = self.small_font.render(
+            f"Vitesse: {model.car.speed:.1f} | Etat: {drift_txt}", True, color
+        )
+        self.screen.blit(hud, (14, 12))
