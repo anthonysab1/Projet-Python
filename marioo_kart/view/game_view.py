@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 """Vue Pygame chargee d'afficher les menus, les terrains, les blocs et la course."""
+=======
+"""Vue Pygame : affiche la carte de test des terrains et l'etat de derapage."""
+>>>>>>> 2d3a5865bfed3015c1c69d502d200b62c0365ab5
 
 import pygame
 from constants import (
@@ -48,7 +52,11 @@ class GameView:
             self.screen.blit(text_surf, text_surf.get_rect(center=rect.center))
 
     def _draw_racing(self, model: GameModel) -> None:
+<<<<<<< HEAD
         """Affiche le circuit, la voiture et les informations de course."""
+=======
+        """Affiche la map de test, la voiture et le terrain courant."""
+>>>>>>> 2d3a5865bfed3015c1c69d502d200b62c0365ab5
         if model.circuit is None or model.car is None:
             return
 
@@ -60,6 +68,7 @@ class GameView:
         surf, rect = model.car.get_rotated_sprite()
         self.screen.blit(surf, rect)
 
+<<<<<<< HEAD
         car = model.car
         terrain_name = TERRAIN_PROPERTIES[car.current_terrain]["name"]
         lap_num = min(car.laps_completed + 1, model.circuit.laps)
@@ -74,4 +83,14 @@ class GameView:
             hud_text += " | DRIFT !"
 
         hud = self.small_font.render(hud_text, True, COLOR_TEXT)
+=======
+        terrain_name = TERRAIN_PROPERTIES[model.car.current_terrain]["name"]
+        drift_txt = "DRIFT !" if model.car.is_drifting else "Adherence"
+        color = (255, 160, 40) if model.car.is_drifting else COLOR_TEXT
+        hud = self.small_font.render(
+            f"Terrain: {terrain_name} | Vitesse: {model.car.speed:.1f} | {drift_txt}",
+            True,
+            color,
+        )
+>>>>>>> 2d3a5865bfed3015c1c69d502d200b62c0365ab5
         self.screen.blit(hud, (14, 12))

@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 """Constantes globales du jeu : fenetre, physique, terrains, blocs et couleurs."""
+=======
+"""Constantes globales du jeu : fenetre, physique, terrains et couleurs."""
+>>>>>>> 2d3a5865bfed3015c1c69d502d200b62c0365ab5
 
 WINDOW_WIDTH = 1024
 WINDOW_HEIGHT = 768
@@ -21,12 +25,15 @@ DRIFT_LATERAL_GRIP = 0.94
 CAR_WIDTH = 42
 CAR_HEIGHT = 24
 
+<<<<<<< HEAD
 # Parametres nitro / boost et course
 BOOST_DURATION_FRAMES = 45
 BOOST_ACCEL_MULT = 1.65
 BOOST_SPEED_BONUS = 2.6
 DEFAULT_LAPS = 3
 
+=======
+>>>>>>> 2d3a5865bfed3015c1c69d502d200b62c0365ab5
 # Types de terrains
 TERRAIN_ROAD = "road"
 TERRAIN_GRASS = "grass"
@@ -34,6 +41,7 @@ TERRAIN_DIRT = "dirt"
 TERRAIN_ICE = "ice"
 TERRAIN_VOID = "void"
 
+<<<<<<< HEAD
 # Types de blocs
 BLOCK_NONE = "none"
 BLOCK_START_1 = "start_1"
@@ -42,6 +50,8 @@ BLOCK_CHECKPOINT = "checkpoint"
 BLOCK_FINISH = "finish"
 BLOCK_BOOST = "boost"
 
+=======
+>>>>>>> 2d3a5865bfed3015c1c69d502d200b62c0365ab5
 # Proprietes physiques et visuelles par terrain
 TERRAIN_PROPERTIES = {
     TERRAIN_ROAD: {
