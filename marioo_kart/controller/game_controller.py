@@ -65,7 +65,7 @@ class GameController:
         if player_input["accelerate"]:
             car.accelerate()
         elif player_input["brake"]:
-            if car.speed > 0.1:
+            if car.forward_speed > 0.15:
                 car.brake()
             else:
                 car.reverse()

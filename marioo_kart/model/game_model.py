@@ -1,9 +1,24 @@
-"""Modele principal du jeu : etat courant, circuit et voiture."""
+"""Modele principal du jeu : parcours Prairie, terrains, blocs et tours."""
 
-from constants import GameState, GRID_ROWS, GRID_COLS
+from constants import GameState, TERRAIN_VOID
 from model.car import Car
 from model.circuit import Circuit
-from model.road_tile import RoadTile
+
+
+PRAIRIE_LAYOUT = [
+    "vvvvvvvvvvvvvvvv",
+    "vh.1L.....B...hv",
+    "vh.2L.........hv",
+    "vh..hhhhhh....hv",
+    "vh..htttth..PPhv",
+    "vhRRhtggth....hv",
+    "vh..htggth....hv",
+    "vh..htttth....hv",
+    "vh..hhhhhh....hv",
+    "vh.....Q.B....hv",
+    "vh.....Q......hv",
+    "vvvvvvvvvvvvvvvv",
+]
 
 
 class GameModel:
@@ -15,20 +30,29 @@ class GameModel:
         self.car: Car | None = None
 
     def load_circuit(self) -> None:
-        """Cree la grille du circuit et place la voiture au depart."""
-        grid = [
-            [RoadTile(col=col_idx, row=row_idx) for col_idx in range(GRID_COLS)]
-            for row_idx in range(GRID_ROWS)
-        ]
-        self.circuit = Circuit(grid=grid)
+        """Charge le circuit Prairie Classique et place la voiture au depart."""
+        self.circuit = Circuit.from_layout("Prairie Classique", PRAIRIE_LAYOUT, laps=3, start_angle=0.0)
         self.spawn_car()
 
     def spawn_car(self) -> None:
-        """Instancie la voiture a sa position de depart."""
-        self.car = Car(7, 5)
+        """Instancie la voiture sur la case de depart 1."""
+        if self.circuit is None:
+            return
+        start_col, start_row = self.circuit.start_positions.get(1, (3, 1))
+        self.car = Car(start_col, start_row, start_angle=self.circuit.start_angle)
 
     def update(self) -> None:
-        """Met a jour les elements du jeu pendant la course."""
+        """Met a jour la voiture, les effets de terrain, les blocs et les tours."""
         if self.state != GameState.RACING or self.circuit is None or self.car is None:
             return
-        self.car.update_position()
+
+        terrain = self.circuit.get_terrain_at_pixel(self.car.x, self.car.y)
+        if terrain == TERRAIN_VOID:
+            self.car.respawn_at_checkpoint()
+            return
+
+        self.car.update_position(terrain)
+        tile = self.circuit.get_tile_at_pixel(self.car.x, self.car.y)
+        self.car.handle_tile_block(tile, self.circuit.num_checkpoints, self.circuit.laps)
+        if self.car.finished:
+            self.state = GameState.MENU
