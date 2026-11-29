@@ -1,4 +1,4 @@
-"""Modele de la voiture : physique 2D, vecteur vitesse et mecanisme de derapage."""
+"""Modele de la voiture : physique 2D, derapage et adaptation aux terrains."""
 
 import math
 import pygame
@@ -12,26 +12,29 @@ from constants import (
     AIR_FRICTION,
     NORMAL_LATERAL_GRIP,
     DRIFT_LATERAL_GRIP,
-    DEFAULT_DRIFT_THRESHOLD,
-    DEFAULT_DRIFT_FRICTION,
     CAR_WIDTH,
     CAR_HEIGHT,
     TILE_SIZE,
+    TERRAIN_ROAD,
+    TERRAIN_PROPERTIES,
 )
 
 
 class Car:
-    """Represente une voiture dont la vitesse et l'orientation peuvent diverger (drift)."""
+    """Represente une voiture dont le derapage depend du terrain sous les roues."""
 
     def __init__(self, start_col: int, start_row: int):
         self.x = float(start_col * TILE_SIZE + TILE_SIZE // 2)
         self.y = float(start_row * TILE_SIZE + TILE_SIZE // 2)
+        self.last_safe_x = self.x
+        self.last_safe_y = self.y
         self.vx = 0.0
         self.vy = 0.0
         self.speed = 0.0
         self.forward_speed = 0.0
         self.angle = 0.0
         self.is_drifting = False
+        self.current_terrain = TERRAIN_ROAD
         self.accel_input = 0.0
         self.steer_input = 0.0
         self.sprite = self.build_sprite()
@@ -56,51 +59,64 @@ class Car:
         """Demande un braquage vers la droite."""
         self.steer_input -= 1.0
 
-    def update_position(self) -> None:
-        """Met a jour l'orientation, detecte le derapage et calcule la nouvelle position."""
+    def respawn_at_checkpoint(self) -> None:
+        """Replace la voiture a sa position de depart avec une vitesse nulle."""
+        self.x = self.last_safe_x
+        self.y = self.last_safe_y
+        self.vx = 0.0
+        self.vy = 0.0
+        self.speed = 0.0
+        self.forward_speed = 0.0
+        self.is_drifting = False
+
+    def update_position(self, terrain_type: str = TERRAIN_ROAD) -> None:
+        """Met a jour la position et le derapage selon les proprietes du terrain."""
+        self.current_terrain = terrain_type
+        props = TERRAIN_PROPERTIES[terrain_type]
+        traction = props["traction"]
+        drift_threshold = props["drift_threshold"]
+        drift_friction = props["drift_friction"]
+
         rad = math.radians(self.angle)
         fx = math.cos(rad)
         fy = -math.sin(rad)
 
-        # Vitesse projetee sur l'axe avant de la voiture pour gerer le braquage
         v_forward = self.vx * fx + self.vy * fy
-
         if abs(v_forward) > 0.15 and self.steer_input != 0:
             direction = 1.0 if v_forward >= 0 else -1.0
             self.angle += self.steer_input * CAR_TURN_SPEED * direction
 
-        # Nouveaux vecteurs avant (fx, fy) et lateral (lx, ly) apres rotation
         rad = math.radians(self.angle)
         fx = math.cos(rad)
         fy = -math.sin(rad)
         lx = -fy
         ly = fx
 
-        # Decomposition du vecteur vitesse entre composante avant et glisse laterale
         v_forward = self.vx * fx + self.vy * fy
         v_lateral = self.vx * lx + self.vy * ly
 
-        # Acceleration / freinage / marche arriere
+        # La traction du terrain module l'acceleration et le freinage
         if self.accel_input > 0:
-            v_forward = min(v_forward + CAR_ACCELERATION, CAR_MAX_SPEED)
+            v_forward = min(v_forward + CAR_ACCELERATION * traction, CAR_MAX_SPEED)
         elif self.accel_input < 0:
             if v_forward > 0.15:
-                v_forward = max(0.0, v_forward - CAR_BRAKE_FORCE)
+                v_forward = max(0.0, v_forward - CAR_BRAKE_FORCE * traction)
             else:
-                v_forward = max(v_forward - CAR_REVERSE_ACCEL, CAR_MAX_REVERSE_SPEED)
+                v_forward = max(
+                    v_forward - CAR_REVERSE_ACCEL * traction, CAR_MAX_REVERSE_SPEED
+                )
 
-        # Detection automatique du derapage selon l'ecart entre vitesse et orientation
-        total_speed = math.sqrt(v_forward * v_forward + v_lateral * v_lateral)
+        total_speed = math.hypot(v_forward, v_lateral)
         slip_ratio = abs(v_lateral) / total_speed if total_speed > 0.5 else 0.0
-        self.is_drifting = total_speed > 1.5 and slip_ratio > DEFAULT_DRIFT_THRESHOLD
+        self.is_drifting = total_speed > 1.2 and slip_ratio > drift_threshold
 
         if self.is_drifting:
             v_lateral *= DRIFT_LATERAL_GRIP
-            v_forward *= DEFAULT_DRIFT_FRICTION
+            v_forward *= drift_friction
         else:
             v_lateral *= NORMAL_LATERAL_GRIP
 
-        # Frottements avec l'air
+        # Frottements de l'air
         v_forward *= AIR_FRICTION
         v_lateral *= AIR_FRICTION
 

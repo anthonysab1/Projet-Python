@@ -1,16 +1,45 @@
-"""Modele du circuit represente sous forme de grille 2D de cases."""
+"""Modele du circuit : grille 2D de terrains pour tester la physique."""
 
 from model.road_tile import RoadTile
-from constants import TILE_SIZE
+from constants import (
+    TILE_SIZE,
+    TERRAIN_ROAD,
+    TERRAIN_GRASS,
+    TERRAIN_DIRT,
+    TERRAIN_ICE,
+    TERRAIN_VOID,
+)
+
+
+CHAR_TO_TERRAIN = {
+    ".": TERRAIN_ROAD,
+    "h": TERRAIN_GRASS,
+    "t": TERRAIN_DIRT,
+    "g": TERRAIN_ICE,
+    "v": TERRAIN_VOID,
+}
 
 
 class Circuit:
-    """Contient la grille de cases et permet de retrouver une case par coordonnees."""
+    """Contient la grille de cases et fournit le terrain sous les voitures."""
 
-    def __init__(self, grid: list[list[RoadTile]]):
+    def __init__(self, name: str, grid: list[list[RoadTile]]):
+        self.name = name
         self.grid = grid
         self.rows = len(grid)
         self.cols = len(grid[0]) if grid else 0
+
+    @classmethod
+    def from_layout(cls, name: str, layout: list[str]):
+        """Construit un Circuit a partir d'une carte texte de terrains."""
+        grid = []
+        for row_idx, line in enumerate(layout):
+            row_tiles = []
+            for col_idx, ch in enumerate(line):
+                terrain = CHAR_TO_TERRAIN.get(ch, TERRAIN_ROAD)
+                row_tiles.append(RoadTile(col=col_idx, row=row_idx, terrain_type=terrain))
+            grid.append(row_tiles)
+        return cls(name=name, grid=grid)
 
     def get_tile(self, col: int, row: int) -> RoadTile | None:
         """Retourne la case aux indices (col, row), ou None si hors limites."""
@@ -23,6 +52,13 @@ class Circuit:
         col = int(px // TILE_SIZE)
         row = int(py // TILE_SIZE)
         return self.get_tile(col, row)
+
+    def get_terrain_at_pixel(self, px: float, py: float) -> str:
+        """Retourne le type de terrain a la position (px, py) ; hors carte = vide."""
+        tile = self.get_tile_at_pixel(px, py)
+        if tile is None:
+            return TERRAIN_VOID
+        return tile.terrain_type
 
     def pixel_width(self) -> int:
         """Largeur totale du circuit en pixels."""

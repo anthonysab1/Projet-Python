@@ -1,5 +1,1 @@
-__pycache__/
-*.pyc
-.vscode/
-.venv/
-venv/
+pygame>=2.5.0

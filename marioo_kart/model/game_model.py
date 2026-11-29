@@ -1,13 +1,29 @@
-"""Modele principal du jeu : etat courant, circuit et voiture."""
+"""Modele principal : carte de test pour verifier le drift sur chaque terrain."""
 
-from constants import GameState, GRID_ROWS, GRID_COLS
+from constants import GameState, TERRAIN_VOID
 from model.car import Car
 from model.circuit import Circuit
-from model.road_tile import RoadTile
+
+
+# Carte de test avec une ligne de glace (g), une de terre (t), une d'herbe (h) et du vide (v)
+TEST_DRIFT_LAYOUT = [
+    "vvvvvvvvvvvvvvvv",
+    "v..............v",
+    "v..............v",
+    "v..gggggggggg..v",
+    "v..............v",
+    "v..tttttttttt..v",
+    "v..............v",
+    "v..hhhhhhhhhh..v",
+    "v..............v",
+    "v....vvvvvv....v",
+    "v..............v",
+    "vvvvvvvvvvvvvvvv",
+]
 
 
 class GameModel:
-    """Centralise les donnees du jeu et leur mise a jour a chaque frame."""
+    """Centralise les donnees du jeu pour tester la physique sur les 5 terrains."""
 
     def __init__(self):
         self.state: str = GameState.MENU
@@ -15,20 +31,21 @@ class GameModel:
         self.car: Car | None = None
 
     def load_circuit(self) -> None:
-        """Cree la grille du circuit et place la voiture au depart."""
-        grid = [
-            [RoadTile(col=col_idx, row=row_idx) for col_idx in range(GRID_COLS)]
-            for row_idx in range(GRID_ROWS)
-        ]
-        self.circuit = Circuit(grid=grid)
+        """Charge la carte de test du drift et place la voiture au depart."""
+        self.circuit = Circuit.from_layout("Test Terrains & Drift", TEST_DRIFT_LAYOUT)
         self.spawn_car()
 
     def spawn_car(self) -> None:
-        """Instancie la voiture a sa position de depart."""
-        self.car = Car(7, 5)
+        """Place la voiture sur la route en haut de la zone de test."""
+        self.car = Car(3, 2)
 
     def update(self) -> None:
-        """Met a jour les elements du jeu pendant la course."""
+        """Met a jour la voiture selon le terrain sous ses roues."""
         if self.state != GameState.RACING or self.circuit is None or self.car is None:
             return
-        self.car.update_position()
+
+        terrain = self.circuit.get_terrain_at_pixel(self.car.x, self.car.y)
+        if terrain == TERRAIN_VOID:
+            self.car.respawn_at_checkpoint()
+        else:
+            self.car.update_position(terrain)

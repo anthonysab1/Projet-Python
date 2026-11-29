@@ -1,4 +1,4 @@
-"""Constantes globales du jeu (fenetre, grille, physique voiture et couleurs)."""
+"""Constantes globales du jeu : fenetre, physique, terrains et couleurs."""
 
 WINDOW_WIDTH = 1024
 WINDOW_HEIGHT = 768
@@ -9,8 +9,8 @@ GRID_COLS = 16
 GRID_ROWS = 12
 
 # Physique de la voiture
-CAR_ACCELERATION = 0.25
-CAR_BRAKE_FORCE = 0.35
+CAR_ACCELERATION = 0.26
+CAR_BRAKE_FORCE = 0.36
 CAR_REVERSE_ACCEL = 0.16
 CAR_MAX_SPEED = 6.8
 CAR_MAX_REVERSE_SPEED = -2.8
@@ -18,10 +18,59 @@ CAR_TURN_SPEED = 3.8
 AIR_FRICTION = 0.988
 NORMAL_LATERAL_GRIP = 0.65
 DRIFT_LATERAL_GRIP = 0.94
-DEFAULT_DRIFT_THRESHOLD = 0.32
-DEFAULT_DRIFT_FRICTION = 0.975
 CAR_WIDTH = 42
 CAR_HEIGHT = 24
+
+# Types de terrains
+TERRAIN_ROAD = "road"
+TERRAIN_GRASS = "grass"
+TERRAIN_DIRT = "dirt"
+TERRAIN_ICE = "ice"
+TERRAIN_VOID = "void"
+
+# Proprietes physiques et visuelles par terrain
+TERRAIN_PROPERTIES = {
+    TERRAIN_ROAD: {
+        "name": "Route",
+        "traction": 1.0,
+        "drift_threshold": 0.42,
+        "drift_friction": 0.955,
+        "color": (78, 82, 92),
+        "border": (62, 66, 75),
+    },
+    TERRAIN_GRASS: {
+        "name": "Herbe",
+        "traction": 0.72,
+        "drift_threshold": 0.22,
+        "drift_friction": 0.965,
+        "color": (56, 138, 62),
+        "border": (44, 115, 50),
+    },
+    TERRAIN_DIRT: {
+        "name": "Terre",
+        "traction": 0.70,
+        "drift_threshold": 0.13,
+        "drift_friction": 0.980,
+        "color": (138, 92, 54),
+        "border": (112, 72, 42),
+    },
+    TERRAIN_ICE: {
+        "name": "Glace",
+        "traction": 0.38,
+        "drift_threshold": 0.03,
+        "drift_friction": 0.997,
+        "color": (165, 222, 245),
+        "border": (135, 198, 226),
+    },
+    TERRAIN_VOID: {
+        "name": "Vide",
+        "traction": 0.0,
+        "drift_threshold": 0.0,
+        "drift_friction": 1.0,
+        "color": (16, 16, 24),
+        "border": (28, 28, 40),
+    },
+}
 
 
 class GameState:
