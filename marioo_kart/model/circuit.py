@@ -1,30 +1,20 @@
-<<<<<<< HEAD
 """Modele du circuit : grille 2D, depart, points de passage et ligne d'arrivee."""
-=======
-"""Modele du circuit : grille 2D de terrains pour tester la physique."""
->>>>>>> 2d3a5865bfed3015c1c69d502d200b62c0365ab5
 
 from model.road_tile import RoadTile
 from constants import (
     TILE_SIZE,
-<<<<<<< HEAD
     DEFAULT_LAPS,
-=======
->>>>>>> 2d3a5865bfed3015c1c69d502d200b62c0365ab5
     TERRAIN_ROAD,
     TERRAIN_GRASS,
     TERRAIN_DIRT,
     TERRAIN_ICE,
     TERRAIN_VOID,
-<<<<<<< HEAD
     BLOCK_NONE,
     BLOCK_START_1,
     BLOCK_START_2,
     BLOCK_CHECKPOINT,
     BLOCK_FINISH,
     BLOCK_BOOST,
-=======
->>>>>>> 2d3a5865bfed3015c1c69d502d200b62c0365ab5
 )
 
 
@@ -35,7 +25,6 @@ CHAR_TO_TERRAIN = {
     "g": TERRAIN_ICE,
     "v": TERRAIN_VOID,
 }
-<<<<<<< HEAD
 
 CHECKPOINT_CHARS = {"P": 0, "Q": 1, "R": 2, "S": 3}
 
@@ -50,14 +39,6 @@ class Circuit:
         laps: int = DEFAULT_LAPS,
         start_angle: float = 0.0,
     ):
-=======
-
-
-class Circuit:
-    """Contient la grille de cases et fournit le terrain sous les voitures."""
-
-    def __init__(self, name: str, grid: list[list[RoadTile]]):
->>>>>>> 2d3a5865bfed3015c1c69d502d200b62c0365ab5
         self.name = name
         self.grid = grid
         self.rows = len(grid)
@@ -117,18 +98,6 @@ class Circuit:
                 )
             grid.append(row_tiles)
         return cls(name=name, grid=grid, laps=laps, start_angle=start_angle)
-
-    @classmethod
-    def from_layout(cls, name: str, layout: list[str]):
-        """Construit un Circuit a partir d'une carte texte de terrains."""
-        grid = []
-        for row_idx, line in enumerate(layout):
-            row_tiles = []
-            for col_idx, ch in enumerate(line):
-                terrain = CHAR_TO_TERRAIN.get(ch, TERRAIN_ROAD)
-                row_tiles.append(RoadTile(col=col_idx, row=row_idx, terrain_type=terrain))
-            grid.append(row_tiles)
-        return cls(name=name, grid=grid)
 
     def get_tile(self, col: int, row: int) -> RoadTile | None:
         """Retourne la case aux indices (col, row), ou None si hors limites."""
