@@ -1,13 +1,7 @@
-<<<<<<< HEAD
 """Modele principal du jeu : gestion 2 joueurs, collisions, chrono et vainqueur."""
 
 import math
 from constants import GameState, TERRAIN_VOID, COLOR_P1, COLOR_P2, CAR_COLLISION_RADIUS
-=======
-"""Modele principal du jeu : gestion de la course 2 joueurs et du vainqueur."""
-
-from constants import GameState, TERRAIN_VOID, COLOR_P1, COLOR_P2
->>>>>>> 5963a37044e26f0849d325b0f9b58105af738ba3
 from model.car import Car
 from model.circuit import Circuit
 
@@ -29,30 +23,20 @@ PRAIRIE_LAYOUT = [
 
 
 class GameModel:
-<<<<<<< HEAD
     """Centralise les donnees du jeu pour 2 joueurs, collisions et chrono."""
-=======
-    """Centralise les donnees du jeu pour 2 joueurs et leur mise a jour."""
->>>>>>> 5963a37044e26f0849d325b0f9b58105af738ba3
 
     def __init__(self):
         self.state: str = GameState.MENU
         self.circuit: Circuit | None = None
         self.cars: list[Car] = []
         self.winner: int | None = None
-<<<<<<< HEAD
         self.race_frames = 0
-=======
->>>>>>> 5963a37044e26f0849d325b0f9b58105af738ba3
 
     def load_circuit(self) -> None:
         """Charge le circuit Prairie Classique et place les deux voitures."""
         self.circuit = Circuit.from_layout("Prairie Classique", PRAIRIE_LAYOUT, laps=3, start_angle=0.0)
         self.winner = None
-<<<<<<< HEAD
         self.race_frames = 0
-=======
->>>>>>> 5963a37044e26f0849d325b0f9b58105af738ba3
         self.spawn_cars()
 
     def spawn_cars(self) -> None:
@@ -65,7 +49,6 @@ class GameModel:
             Car(pos1[0], pos1[1], player_id=1, color=COLOR_P1, start_angle=self.circuit.start_angle),
             Car(pos2[0], pos2[1], player_id=2, color=COLOR_P2, start_angle=self.circuit.start_angle),
         ]
-<<<<<<< HEAD
 
     def _resolve_car_collisions(self) -> None:
         """Ecarte doucement deux voitures si elles se touchent."""
@@ -103,20 +86,6 @@ class GameModel:
                 car.respawn_at_checkpoint()
                 continue
 
-=======
-
-    def update(self) -> None:
-        """Met a jour les deux voitures et detecte la fin de course."""
-        if self.state != GameState.RACING or self.circuit is None:
-            return
-
-        for car in self.cars:
-            terrain = self.circuit.get_terrain_at_pixel(car.x, car.y)
-            if terrain == TERRAIN_VOID:
-                car.respawn_at_checkpoint()
-                continue
-
->>>>>>> 5963a37044e26f0849d325b0f9b58105af738ba3
             car.update_position(terrain)
             tile = self.circuit.get_tile_at_pixel(car.x, car.y)
             car.handle_tile_block(tile, self.circuit.num_checkpoints, self.circuit.laps)
@@ -124,8 +93,5 @@ class GameModel:
             if car.finished and self.winner is None:
                 self.winner = car.player_id
                 self.state = GameState.FINISHED
-<<<<<<< HEAD
 
         self._resolve_car_collisions()
-=======
->>>>>>> 5963a37044e26f0849d325b0f9b58105af738ba3
