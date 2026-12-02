@@ -1,8 +1,4 @@
-<<<<<<< HEAD
 """Constantes globales du jeu : fenetre, physique, terrains, blocs et couleurs."""
-=======
-"""Constantes globales du jeu : fenetre, physique, terrains et couleurs."""
->>>>>>> 2d3a5865bfed3015c1c69d502d200b62c0365ab5
 
 WINDOW_WIDTH = 1024
 WINDOW_HEIGHT = 768
@@ -25,15 +21,12 @@ DRIFT_LATERAL_GRIP = 0.94
 CAR_WIDTH = 42
 CAR_HEIGHT = 24
 
-<<<<<<< HEAD
 # Parametres nitro / boost et course
 BOOST_DURATION_FRAMES = 45
 BOOST_ACCEL_MULT = 1.65
 BOOST_SPEED_BONUS = 2.6
 DEFAULT_LAPS = 3
 
-=======
->>>>>>> 2d3a5865bfed3015c1c69d502d200b62c0365ab5
 # Types de terrains
 TERRAIN_ROAD = "road"
 TERRAIN_GRASS = "grass"
@@ -41,7 +34,6 @@ TERRAIN_DIRT = "dirt"
 TERRAIN_ICE = "ice"
 TERRAIN_VOID = "void"
 
-<<<<<<< HEAD
 # Types de blocs
 BLOCK_NONE = "none"
 BLOCK_START_1 = "start_1"
@@ -50,8 +42,6 @@ BLOCK_CHECKPOINT = "checkpoint"
 BLOCK_FINISH = "finish"
 BLOCK_BOOST = "boost"
 
-=======
->>>>>>> 2d3a5865bfed3015c1c69d502d200b62c0365ab5
 # Proprietes physiques et visuelles par terrain
 TERRAIN_PROPERTIES = {
     TERRAIN_ROAD: {
@@ -102,6 +92,8 @@ class GameState:
 
     MENU = "menu"
     RACING = "racing"
+    PAUSED = "paused"
+    FINISHED = "finished"
 
 
 # Couleurs interface
@@ -110,3 +102,7 @@ COLOR_TEXT = (240, 240, 240)
 COLOR_ACCENT = (255, 200, 0)
 COLOR_PANEL = (30, 30, 50)
 COLOR_PANEL_BORDER = (60, 60, 100)
+
+COLOR_P1 = (220, 48, 48)
+COLOR_P2 = (48, 125, 235)
+CAR_COLLISION_RADIUS = 15

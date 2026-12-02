@@ -1,8 +1,4 @@
-<<<<<<< HEAD
 """Modele de la voiture : physique 2D, terrains, nitro, checkpoints et tours."""
-=======
-"""Modele de la voiture : physique 2D, derapage et adaptation aux terrains."""
->>>>>>> 2d3a5865bfed3015c1c69d502d200b62c0365ab5
 
 import math
 import pygame
@@ -16,32 +12,22 @@ from constants import (
     AIR_FRICTION,
     NORMAL_LATERAL_GRIP,
     DRIFT_LATERAL_GRIP,
-<<<<<<< HEAD
     BOOST_DURATION_FRAMES,
     BOOST_ACCEL_MULT,
     BOOST_SPEED_BONUS,
-=======
->>>>>>> 2d3a5865bfed3015c1c69d502d200b62c0365ab5
     CAR_WIDTH,
     CAR_HEIGHT,
     TILE_SIZE,
     TERRAIN_ROAD,
     TERRAIN_PROPERTIES,
-<<<<<<< HEAD
     BLOCK_BOOST,
     BLOCK_CHECKPOINT,
     BLOCK_FINISH,
-=======
->>>>>>> 2d3a5865bfed3015c1c69d502d200b62c0365ab5
 )
 
 
 class Car:
-<<<<<<< HEAD
     """Represente une voiture avec sa physique et sa progression dans la course."""
-=======
-    """Represente une voiture dont le derapage depend du terrain sous les roues."""
->>>>>>> 2d3a5865bfed3015c1c69d502d200b62c0365ab5
 
     def __init__(
         self,
@@ -55,18 +41,12 @@ class Car:
         self.color = color
         self.x = float(start_col * TILE_SIZE + TILE_SIZE // 2)
         self.y = float(start_row * TILE_SIZE + TILE_SIZE // 2)
-<<<<<<< HEAD
         self.last_checkpoint_x = self.x
         self.last_checkpoint_y = self.y
-=======
-        self.last_safe_x = self.x
-        self.last_safe_y = self.y
->>>>>>> 2d3a5865bfed3015c1c69d502d200b62c0365ab5
         self.vx = 0.0
         self.vy = 0.0
         self.speed = 0.0
         self.forward_speed = 0.0
-<<<<<<< HEAD
         self.angle = start_angle
         self.is_drifting = False
         self.boost_timer = 0
@@ -74,11 +54,6 @@ class Car:
         self.next_checkpoint = 0
         self.laps_completed = 0
         self.finished = False
-=======
-        self.angle = 0.0
-        self.is_drifting = False
-        self.current_terrain = TERRAIN_ROAD
->>>>>>> 2d3a5865bfed3015c1c69d502d200b62c0365ab5
         self.accel_input = 0.0
         self.steer_input = 0.0
         self.sprite = self.build_sprite()
@@ -103,7 +78,6 @@ class Car:
         """Demande un braquage vers la droite."""
         self.steer_input -= 1.0
 
-<<<<<<< HEAD
     def activate_boost(self) -> None:
         """Declenche un bonus nitro temporaire."""
         self.boost_timer = BOOST_DURATION_FRAMES
@@ -148,26 +122,6 @@ class Car:
         drift_threshold = props["drift_threshold"]
         drift_friction = props["drift_friction"]
 
-=======
-    def respawn_at_checkpoint(self) -> None:
-        """Replace la voiture a sa position de depart avec une vitesse nulle."""
-        self.x = self.last_safe_x
-        self.y = self.last_safe_y
-        self.vx = 0.0
-        self.vy = 0.0
-        self.speed = 0.0
-        self.forward_speed = 0.0
-        self.is_drifting = False
-
-    def update_position(self, terrain_type: str = TERRAIN_ROAD) -> None:
-        """Met a jour la position et le derapage selon les proprietes du terrain."""
-        self.current_terrain = terrain_type
-        props = TERRAIN_PROPERTIES[terrain_type]
-        traction = props["traction"]
-        drift_threshold = props["drift_threshold"]
-        drift_friction = props["drift_friction"]
-
->>>>>>> 2d3a5865bfed3015c1c69d502d200b62c0365ab5
         rad = math.radians(self.angle)
         fx = math.cos(rad)
         fy = -math.sin(rad)
@@ -186,7 +140,6 @@ class Car:
         v_forward = self.vx * fx + self.vy * fy
         v_lateral = self.vx * lx + self.vy * ly
 
-<<<<<<< HEAD
         max_speed = CAR_MAX_SPEED
         accel_mult = 1.0
         if self.boost_timer > 0:
@@ -197,11 +150,6 @@ class Car:
 
         if self.accel_input > 0:
             v_forward = min(v_forward + CAR_ACCELERATION * traction * accel_mult, max_speed)
-=======
-        # La traction du terrain module l'acceleration et le freinage
-        if self.accel_input > 0:
-            v_forward = min(v_forward + CAR_ACCELERATION * traction, CAR_MAX_SPEED)
->>>>>>> 2d3a5865bfed3015c1c69d502d200b62c0365ab5
         elif self.accel_input < 0:
             if v_forward > 0.15:
                 v_forward = max(0.0, v_forward - CAR_BRAKE_FORCE * traction)
@@ -220,10 +168,6 @@ class Car:
         else:
             v_lateral *= NORMAL_LATERAL_GRIP
 
-<<<<<<< HEAD
-=======
-        # Frottements de l'air
->>>>>>> 2d3a5865bfed3015c1c69d502d200b62c0365ab5
         v_forward *= AIR_FRICTION
         v_lateral *= AIR_FRICTION
 
@@ -243,14 +187,21 @@ class Car:
         self.steer_input = 0.0
 
     def build_sprite(self) -> pygame.Surface:
-        """Dessine une voiture vue de dessus orientee vers la droite (0 deg)."""
+        """Dessine une voiture detaillee (roues, carrosserie, bande et pare-brise)."""
         surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)
-<<<<<<< HEAD
-        pygame.draw.rect(surf, self.color, (0, 2, CAR_WIDTH, CAR_HEIGHT - 4), border_radius=6)
-=======
-        pygame.draw.rect(surf, (220, 40, 40), (0, 2, CAR_WIDTH, CAR_HEIGHT - 4), border_radius=6)
->>>>>>> 2d3a5865bfed3015c1c69d502d200b62c0365ab5
-        pygame.draw.rect(surf, (180, 230, 255), (CAR_WIDTH - 14, 5, 8, CAR_HEIGHT - 10), border_radius=2)
+        wheel_color = (25, 25, 30)
+        for wx, wy in [
+            (5, 0),
+            (CAR_WIDTH - 14, 0),
+            (5, CAR_HEIGHT - 4),
+            (CAR_WIDTH - 14, CAR_HEIGHT - 4),
+        ]:
+            pygame.draw.rect(surf, wheel_color, (wx, wy, 9, 4), border_radius=1)
+
+        pygame.draw.rect(surf, self.color, (2, 3, CAR_WIDTH - 4, CAR_HEIGHT - 6), border_radius=6)
+        pygame.draw.rect(surf, (245, 245, 245), (4, CAR_HEIGHT // 2 - 2, CAR_WIDTH - 10, 4))
+        pygame.draw.rect(surf, (180, 230, 255), (CAR_WIDTH - 15, 6, 8, CAR_HEIGHT - 12), border_radius=2)
+        pygame.draw.rect(surf, (35, 35, 45), (2, 5, 4, CAR_HEIGHT - 10), border_radius=1)
         return surf
 
     def get_rotated_sprite(self) -> tuple[pygame.Surface, pygame.Rect]:
