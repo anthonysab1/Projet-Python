@@ -1,11 +1,18 @@
+<<<<<<< HEAD
 """Vue Pygame : menu, course 2 joueurs, effet nitro, chrono, pause et victoire."""
+=======
+"""Vue Pygame : menu, course 2 joueurs, HUD, pause et victoire."""
+>>>>>>> 5963a37044e26f0849d325b0f9b58105af738ba3
 
 import math
 import pygame
 from constants import (
     WINDOW_WIDTH,
     WINDOW_HEIGHT,
+<<<<<<< HEAD
     FPS,
+=======
+>>>>>>> 5963a37044e26f0849d325b0f9b58105af738ba3
     TILE_SIZE,
     COLOR_BG,
     COLOR_TEXT,
@@ -64,7 +71,11 @@ class GameView:
         self.screen.blit(controls, controls.get_rect(center=(cx, 520)))
 
     def _draw_racing(self, model: GameModel) -> None:
+<<<<<<< HEAD
         """Affiche le circuit, les voitures (sans traces au sol) et le HUD."""
+=======
+        """Affiche le circuit, les deux voitures et le HUD."""
+>>>>>>> 5963a37044e26f0849d325b0f9b58105af738ba3
         if model.circuit is None:
             return
 
@@ -74,6 +85,7 @@ class GameView:
                 self.screen.blit(sprite, (col_idx * TILE_SIZE, row_idx * TILE_SIZE))
 
         for car in model.cars:
+<<<<<<< HEAD
             # Flamme a l'arriere de la voiture lorsque le nitro est actif
             if car.boost_timer > 0:
                 rad = math.radians(car.angle)
@@ -89,6 +101,15 @@ class GameView:
 
     def _draw_hud(self, model: GameModel) -> None:
         """Affiche la progression des deux joueurs et le chronometre."""
+=======
+            surf, rect = car.get_rotated_sprite()
+            self.screen.blit(surf, rect)
+
+        self._draw_hud(model)
+
+    def _draw_hud(self, model: GameModel) -> None:
+        """Affiche la progression des deux joueurs en haut de l'ecran."""
+>>>>>>> 5963a37044e26f0849d325b0f9b58105af738ba3
         for idx, car in enumerate(model.cars):
             lap_num = min(car.laps_completed + 1, model.circuit.laps)
             x = 12 if idx == 0 else WINDOW_WIDTH - 340
@@ -105,6 +126,7 @@ class GameView:
             surf = self.small_font.render(txt, True, color)
             self.screen.blit(surf, (x + 10, 19))
 
+<<<<<<< HEAD
         total_sec = model.race_frames / FPS
         minutes = int(total_sec // 60)
         seconds = total_sec % 60
@@ -114,6 +136,8 @@ class GameView:
         timer_txt = self.small_font.render(f"{minutes:02d}:{seconds:04.1f}", True, COLOR_ACCENT)
         self.screen.blit(timer_txt, timer_txt.get_rect(center=(WINDOW_WIDTH // 2, 26)))
 
+=======
+>>>>>>> 5963a37044e26f0849d325b0f9b58105af738ba3
     def _draw_paused(self) -> None:
         """Affiche le menu de pause par-dessus la course."""
         overlay = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT), pygame.SRCALPHA)
@@ -138,18 +162,27 @@ class GameView:
             self.screen.blit(surf, surf.get_rect(center=(cx, cy - 5 + i * 38)))
 
     def _draw_finished(self, model: GameModel) -> None:
+<<<<<<< HEAD
         """Affiche l'ecran de victoire avec le temps final."""
+=======
+        """Affiche l'ecran de victoire."""
+>>>>>>> 5963a37044e26f0849d325b0f9b58105af738ba3
         overlay = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT), pygame.SRCALPHA)
         overlay.fill((10, 10, 18, 175))
         self.screen.blit(overlay, (0, 0))
 
         cx, cy = WINDOW_WIDTH // 2, WINDOW_HEIGHT // 2
+<<<<<<< HEAD
         box = pygame.Rect(cx - 240, cy - 125, 480, 250)
+=======
+        box = pygame.Rect(cx - 240, cy - 110, 480, 220)
+>>>>>>> 5963a37044e26f0849d325b0f9b58105af738ba3
         pygame.draw.rect(self.screen, COLOR_PANEL, box, border_radius=12)
         pygame.draw.rect(self.screen, COLOR_ACCENT, box, 2, border_radius=12)
 
         win_color = COLOR_P1 if model.winner == 1 else COLOR_P2
         title = self.title_font.render(f"Victoire du Joueur {model.winner} !", True, win_color)
+<<<<<<< HEAD
         self.screen.blit(title, title.get_rect(center=(cx, cy - 65)))
 
         total_sec = model.race_frames / FPS
@@ -160,3 +193,11 @@ class GameView:
         hint2 = self.font.render("Echap : Menu principal", True, COLOR_TEXT)
         self.screen.blit(hint1, hint1.get_rect(center=(cx, cy + 40)))
         self.screen.blit(hint2, hint2.get_rect(center=(cx, cy + 80)))
+=======
+        self.screen.blit(title, title.get_rect(center=(cx, cy - 45)))
+
+        hint1 = self.font.render("Entree : Rejouer", True, COLOR_TEXT)
+        hint2 = self.font.render("Echap : Menu principal", True, COLOR_TEXT)
+        self.screen.blit(hint1, hint1.get_rect(center=(cx, cy + 20)))
+        self.screen.blit(hint2, hint2.get_rect(center=(cx, cy + 60)))
+>>>>>>> 5963a37044e26f0849d325b0f9b58105af738ba3
